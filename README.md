@@ -1,13 +1,10 @@
 ## И второй тоже
 
-Установка: поставить зависимости и положить файлы соревнования в data/raw/train.csv и data/raw/test.csv (целевая колонка SalePrice, id колонка Id):
+Установка: поставить зависимости и положить файлы соревнования в data/raw/train.csv и data/raw/test.csv 
 
 uv sync
 
-По умолчанию обучение идёт БЕЗ логирования в MLflow (в conf/config.yaml стоит mlflow.enabled: false), поэтому MLflow UI для запуска не нужен. Чтобы писать прогоны в MLflow, запусти сервер заранее (conf/config.yaml указывает на http://127.0.0.1:5000) и включи флаг:
-
-uv run mlflow server --host 127.0.0.1 --port 5000 --backend-store-uri sqlite:///mlflow.db
-uv run main.py mlflow.enabled=true
+По умолчанию обучение идёт БЕЗ логирования в MLflow (в conf/config.yaml стоит mlflow.enabled: false) 
 
 обучение с дефолтными параметрами = ridge, feature_set baseline, импутация lotfrontage_group_median, кодирование frequency, препроцессинг onehot, KFold на 5 фолдов. сохраняется ансамбль из моделей фолдов
 
@@ -27,28 +24,28 @@ uv run main.py model=catboost preprocessing=native
 
 mlflow.enabled=false обучает без логирования в mlflow
 
-cv.ensemble=false ---обучить 1 модель на всех фолдах . true - сохранить все модели и усреднять предсказания
+cv.ensemble=false обучить 1 модель на всех фолдах . true - сохранить все модели и усреднять предсказания
 
 
 через cv.splitter можно указать какой сплитер нужен как _target_.
 
 preprocessing=native передаёт категориальные колонки в CatBoost и LightGBM как category.
 
-Ансамбли Voting/Stacking (группа конфигов ensemble, по умолчанию none):
+Ансамбли Voting/Stacking : 
 
 uv run main.py ensemble=voting
 uv run main.py ensemble=stacking
 
 ensemble=voting|stacking собирает VotingRegressor/StackingRegressor (conf/ensemble/<name>.yaml) из базовых моделей, заданных словарём estimators (name -> spec). У каждой базовой модели СВОИ признаки и препроцессинг: estimator, feature_set (use/exclude/scale), imputer, encoders, native_categorical, cat_feature_arg — то есть каждая модель это отдельный pipeline (features -> ... -> prep -> clf). Дефолт ensemble=none = одиночная модель из model= на общем препроцессинге. Имя рана и тег model берутся из ensemble.name (Voting/Stacking).
 
-Менять фичи/препроцессинг базовой модели (в conf/ensemble/*.yaml или через CLI по имени модели):
+гайдик как менять фичи/препроцессинг базовой модели (в conf/ensemble/*.yaml или через CLI по имени модели):
 
 uv run main.py ensemble=voting 'ensemble.estimator.estimators.ridge.feature_set.use=[base,area]'
 uv run main.py ensemble=voting 'ensemble.estimator.estimators.gbm.feature_set.scale=false'
 uv run main.py ensemble=voting 'ensemble.estimator.estimators.rf.imputer=null'
 uv run main.py ensemble=stacking 'ensemble.estimator.final_estimator={_target_:sklearn.linear_model.Ridge,alpha:0.001}'
 
-Пример spec базовой модели в conf/ensemble/voting.yaml (у каждой модели свой набор):
+Пример базовой модели в conf/ensemble/voting.yaml   :
 
 estimators:
   ridge:
@@ -58,7 +55,7 @@ estimators:
     encoders: []
     native_categorical: false
 
-нейросеть активация, оптимизатор, лосс и планировщик задаются как _target_  в конфиге:
+нейросеть активация, оптимизатор, лосс и планировщик задаются в виде _target_  в кфг:
 
 uv run main.py model=mlp feature_set=best
 uv run main.py model=mlp model.estimator.hidden_sizes=[128,64,32] model.estimator.dropout=0.3 model.estimator.batchnorm=true
@@ -67,7 +64,7 @@ uv run main.py model=mlp 'model.estimator.optimizer={_target_:torch.optim.AdamW,
 uv run main.py model=mlp 'model.estimator.scheduler={_target_:torch.optim.lr_scheduler.CosineAnnealingLR,T_max:100}'
 uv run main.py model=mlp 'model.estimator.loss={_target_:torch.nn.L1Loss}' model.estimator.epochs=300
 
-estimator это prices_kaggle.torch_models.TorchMLPRegressor, дефолты в conf/model/mlp.yaml. скалярные ручки: hidden_sizes (список размеров слоёв), dropout, batchnorm, epochs, batch_size, scheduler_interval (epoch|step), device. компоненты как _target_: activation (torch.nn.*), optimizer (torch.optim.*), loss (MSELoss|L1Loss|HuberLoss), scheduler (любой torch lr_scheduler или null; шаг задаётся scheduler_interval).
+estimator это prices_kaggle.torch_models.TorchMLPRegressor, дефолты в conf/model/mlp.yaml. скалярные ручки: hidden_sizes = список размеров слоёв, dropout, batchnorm, epochs, batch_size, scheduler_interval (epoch|step), device. компоненты как _target_: activation (torch.nn.*), optimizer (torch.optim.*), loss (MSELoss|L1Loss|HuberLoss), scheduler 
 
 ран идентифицируется по run_id. (имя дефолтное у рана это {model}_{feature_set}_{config_hash})
 
