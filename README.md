@@ -1,5 +1,11 @@
 ## И второй тоже
 
+## Результаты
+
+Средний Public LB по 5 сабмитам: **0.13557**.
+
+Лучший прогон — **Ridge** на `feature_set=best`: CV RMSE 0.1326, Public LB **0.12550**. Воспроизводится через `uv run main.py model=ridge feature_set=best`.
+
 Установка: поставить зависимости и положить файлы соревнования в data/raw/train.csv и data/raw/test.csv 
 
 uv sync
