@@ -13,38 +13,16 @@ from .data import DatasetBundle, exp_target
 
 
 class FoldEnsemble(BaseEstimator, RegressorMixin):
-    """Ансамбль моделей, обученных на разных CV-фолдах.
-
-    Хранит уже обученные estimators и усредняет их предсказания.
-
-    Аргументы конструктора:
-        estimators: список обученных регрессоров (по одному на фолд).
-    """
+    """Усредняет предсказания моделей, обученных на разных CV-фолдах."""
 
     def __init__(self, estimators: Sequence[Any] = ()):
         self.estimators = estimators
 
     def fit(self, X=None, y=None) -> "FoldEnsemble":
-        """Ничего не обучает (модели уже обучены на фолдах).
-
-        Аргументы:
-            X: не используется.
-            y: не используется.
-
-        Возвращает:
-            self.
-        """
+        """Модели уже обучены на фолдах; ничего не делает."""
         return self
 
     def predict(self, X) -> np.ndarray:
-        """Усредняет предсказания по всем фолд-моделям.
-
-        Аргументы:
-            X: признаки в лог-пространстве-совместимом виде (raw DataFrame).
-
-        Возвращает:
-            ndarray предсказаний (log1p SalePrice), усреднённых по фолдам.
-        """
         return np.mean(
             [estimator.predict(X) for estimator in self.estimators],
             axis=0,
@@ -53,13 +31,7 @@ class FoldEnsemble(BaseEstimator, RegressorMixin):
 
 @dataclass
 class TrainingResult:
-    """Результат обучения и CV.
-
-    metrics: cv_rmse_mean / cv_rmse_std по фолдам.
-    fold_metrics: DataFrame с RMSE каждого фолда.
-    test_predictions: DataFrame [Id, SalePrice] в исходном масштабе цены.
-    model: финальная модель (FoldEnsemble или одиночный Pipeline).
-    """
+    """metrics — cv_rmse_mean/std; test_predictions — [Id, SalePrice] (expm1, >= 0)."""
 
     metrics: dict[str, float]
     fold_metrics: pd.DataFrame
@@ -74,19 +46,7 @@ def _build_model(
     X: pd.DataFrame,
     y: pd.Series,
 ) -> Any:
-    """Собирает финальную модель: ансамбль фолдов или один fit на всём train.
-
-    Аргументы:
-        ensemble: True — вернуть FoldEnsemble из fold_estimators; False —
-            обучить копию pipeline на всех данных.
-        pipeline: шаблон pipeline (для режима без ансамбля).
-        fold_estimators: обученные на фолдах pipelines (для ансамбля).
-        X: признаки обучающей выборки.
-        y: лог-таргет обучающей выборки.
-
-    Возвращает:
-        FoldEnsemble или обученный Pipeline.
-    """
+    """ensemble=True -> FoldEnsemble из фолд-моделей, иначе clone(pipeline).fit."""
     if ensemble:
         return FoldEnsemble(estimators=fold_estimators)
     return clone(pipeline).fit(X, y)
@@ -98,18 +58,7 @@ def train_model(
     cv_config: DictConfig,
     id_column: str = "Id",
 ) -> TrainingResult:
-    """Кросс-валидирует pipeline и строит финальную модель + сабмит-предсказания.
-
-    Аргументы:
-        pipeline: собранный sklearn Pipeline с регрессором.
-        dataset: DatasetBundle с признаками train/test и лог-таргетом train.
-        cv_config: конфиг cv (splitter и ensemble).
-        id_column: имя id-колонки теста в сабмите.
-
-    Возвращает:
-        TrainingResult: метрики CV, пер-фолд метрики, тестовые предсказания
-        [Id, SalePrice] (expm1, обрезаны снизу в 0) и финальную модель.
-    """
+    """CV по RMSE (в лог-пространстве) + финальная модель и сабмит-предсказания."""
     X = dataset.x_train
     y = dataset.y_train
     X_test = dataset.x_test
