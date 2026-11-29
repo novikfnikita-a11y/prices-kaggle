@@ -13,6 +13,26 @@ from torch.utils.data import DataLoader, TensorDataset
 
 
 class TorchMLPRegressor(BaseEstimator, RegressorMixin):
+    """Полносвязная сеть для регрессии в стиле sklearn-оценщика.
+
+    Обучается в лог-пространстве (принимает уже лог-таргет) и предсказывает
+    вещественное число. Компоненты задаются через конфиг как _target_.
+
+    Аргументы конструктора:
+        hidden_sizes: размеры скрытых слоёв (число нейронов по слоям).
+        activation: _target_ функции активации (torch.nn.*).
+        batchnorm: добавить ли BatchNorm1d после каждого скрытого слоя.
+        dropout: вероятность dropout (0 — выключен).
+        optimizer: _target_ оптимизатора (torch.optim.*).
+        loss: _target_ функции потерь (например torch.nn.MSELoss).
+        scheduler: _target_ lr-планировщика или None.
+        scheduler_interval: шаг планировщика — "epoch" или "step".
+        epochs: число эпох обучения.
+        batch_size: размер батча.
+        random_state: seed для torch/numpy и генератора DataLoader.
+        device: устройство вычислений ("cpu" или "cuda").
+    """
+
     def __init__(
         self,
         hidden_sizes: Sequence[int] = (64, 32),
@@ -42,6 +62,14 @@ class TorchMLPRegressor(BaseEstimator, RegressorMixin):
         self.device = device
 
     def _build_network(self, n_features: int) -> nn.Module:
+        """Собирает Sequential: вход -> скрытые слои -> один выход.
+
+        Аргументы:
+            n_features: число входных признаков.
+
+        Возвращает:
+            nn.Module, отображающий (n_features) -> (1,) (лог-цена).
+        """
         layers: list[nn.Module] = []
         prev = n_features
         for size in self.hidden_sizes:
@@ -57,11 +85,28 @@ class TorchMLPRegressor(BaseEstimator, RegressorMixin):
 
     @staticmethod
     def _to_dense(X) -> np.ndarray:
+        """Приводит вход к плотному float32 ndarray.
+
+        Аргументы:
+            X: разреженная матрица или array-подобное.
+
+        Возвращает:
+            Плотный np.ndarray[float32].
+        """
         if issparse(X):
             X = X.toarray()
         return np.asarray(X, dtype=np.float32)
 
     def fit(self, X, y) -> "TorchMLPRegressor":
+        """Обучает сеть на признаках X и лог-таргете y.
+
+        Аргументы:
+            X: признаки (разреженные или плотные), строк — объектов.
+            y: целевые значения (log1p SalePrice), той же длины.
+
+        Возвращает:
+            self с обученными атрибутами net_ и n_features_in_.
+        """
         torch.manual_seed(self.random_state)
         np.random.seed(self.random_state)
 
@@ -116,6 +161,14 @@ class TorchMLPRegressor(BaseEstimator, RegressorMixin):
         return self
 
     def predict(self, X) -> np.ndarray:
+        """Считает предсказания сети (лог-цена) в режиме eval.
+
+        Аргументы:
+            X: признаки (разреженные или плотные), строк — объектов.
+
+        Возвращает:
+            np.ndarray[float32] длины len(X) с предсказаниями в лог-пространстве.
+        """
         check_is_fitted(self, "net_")
         X = self._to_dense(X)
 

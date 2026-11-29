@@ -5,6 +5,21 @@ import pandas as pd
 
 
 def add_features(df: pd.DataFrame) -> pd.DataFrame:
+    """Строит производные признаки дома и чистит категориальные пропуски.
+
+    Работает построчно (без статистик по датасету), поэтому вызывается
+    до sklearn-pipeline и одинаково для train и test.
+
+    Аргументы:
+        df: сырые признаки одной выборки — DataFrame со всеми колонками
+            соревнования (без SalePrice и Id).
+
+    Возвращает:
+        Копию df с новыми числовыми/категориальными колонками (TotalSF,
+        TotalBath, TotalPorch, Age, RemodAge, GarageAge, OverallGrade,
+        QualGrLiv, Neighborhood_Qual и флагами Has*) и с пропусками в
+        object-колонках, заменёнными на строку "None".
+    """
     df = df.copy()
 
     df["MSSubClass"] = df["MSSubClass"].astype(str)
