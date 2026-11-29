@@ -1,0 +1,21 @@
+name: Stacking
+
+estimator:
+  _target_: prices_kaggle.pipeline.build_stacking
+  estimators:
+    - - ridge
+      - _target_: sklearn.linear_model.Ridge
+        alpha: 10.0
+    - - rf
+      - _target_: sklearn.ensemble.RandomForestRegressor
+        n_estimators: 300
+        max_depth: 20
+        max_features: 0.5
+        n_jobs: -1
+        random_state: ${seed}
+  final_estimator:
+    _target_: sklearn.linear_model.Ridge
+    alpha: 1.0
+  cv: 5
+  passthrough: false
+  n_jobs: -1

@@ -1,6 +1,7 @@
 defaults:
   - features
   - model: ridge
+  - ensemble: none
   - feature_set: baseline
   - imputation: lotfrontage_group_median
   - encoding: frequency

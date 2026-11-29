@@ -34,6 +34,14 @@ cv.ensemble=false ---обучить 1 модель на всех фолдах . 
 
 preprocessing=native передаёт категориальные колонки в CatBoost и LightGBM как category.
 
+Ансамбли Voting/Stacking (группа конфигов ensemble, по умолчанию none):
+
+uv run main.py ensemble=voting
+uv run main.py ensemble=stacking
+uv run main.py ensemble=voting feature_set=best
+
+ensemble=voting|stacking собирает VotingRegressor/StackingRegressor поверх базовых моделей из conf/ensemble/<name>.yaml. Базовые модели задаются в ключе estimators как список пар [name, {_target_: ...}] и работают на общих предобработанных признаках. Дефолт ensemble=none = одиночная модель из model=. Имя рана и тег model берутся из ensemble.name (Voting/Stacking).
+
 нейросеть активация, оптимизатор, лосс и планировщик задаются как _target_  в конфиге:
 
 uv run main.py model=mlp feature_set=best
