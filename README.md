@@ -1,9 +1,13 @@
 Kaggle House Prices. Python 3.12 и uv. sklearn Pipeline, группы конфигов Hydra, MLflow. Задача — регрессия: целевая колонка SalePrice, метрика RMSE в лог-пространстве (обучаем на log1p(SalePrice), предсказания возводим обратно expm1).
 
-Установка: поставить зависимости, положить файлы соревнования в data/raw/train.csv и data/raw/test.csv (целевая колонка SalePrice, id колонка Id), запустить MLflow UI, на который указывает conf/config.yaml (http://127.0.0.1:5000). Обучение пишет через него, поэтому UI должен работать заранее:
+Установка: поставить зависимости и положить файлы соревнования в data/raw/train.csv и data/raw/test.csv (целевая колонка SalePrice, id колонка Id):
 
 uv sync
-uv run mlflow ui
+
+По умолчанию обучение идёт БЕЗ логирования в MLflow (в conf/config.yaml стоит mlflow.enabled: false), поэтому MLflow UI для запуска не нужен. Чтобы писать прогоны в MLflow, запусти сервер заранее (conf/config.yaml указывает на http://127.0.0.1:5000) и включи флаг:
+
+uv run mlflow server --host 127.0.0.1 --port 5000 --backend-store-uri sqlite:///mlflow.db
+uv run main.py mlflow.enabled=true
 
 обучение с дефолтными параметрами = ridge, feature_set baseline, импутация lotfrontage_group_median, кодирование frequency, препроцессинг onehot, KFold на 5 фолдов. сохраняется ансамбль из моделей фолдов
 
