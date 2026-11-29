@@ -1,0 +1,15 @@
+name: GradientBoostingRegressor
+
+estimator:
+  _target_: sklearn.ensemble.GradientBoostingRegressor
+  n_estimators: 600
+  learning_rate: 0.03
+  max_depth: 3
+  subsample: 0.9
+  min_samples_leaf: 1
+  random_state: ${seed}
+
+search:
+  clf__n_estimators: [300, 600]
+  clf__learning_rate: [0.03, 0.06]
+  clf__max_depth: [2, 3, 4]

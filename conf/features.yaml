@@ -1,0 +1,108 @@
+groups:
+  base:
+    numeric:
+      - LotArea_log
+      - GrLivArea_log
+      - OverallQual
+      - OverallCond
+      - OverallGrade
+      - BedroomAbvGr
+      - TotRmsAbvGrd
+      - Fireplaces
+      - GarageCars
+      - GarageArea
+      - YearBuilt
+    ordinal:
+      ExterQual: ["None", "Po", "Fa", "TA", "Gd", "Ex"]
+      ExterCond: ["None", "Po", "Fa", "TA", "Gd", "Ex"]
+      KitchenQual: ["None", "Po", "Fa", "TA", "Gd", "Ex"]
+      BsmtQual: ["None", "Po", "Fa", "TA", "Gd", "Ex"]
+      HeatingQC: ["None", "Po", "Fa", "TA", "Gd", "Ex"]
+    categorical:
+      - MSSubClass
+      - MSZoning
+      - Neighborhood
+      - BldgType
+      - HouseStyle
+      - CentralAir
+      - SaleType
+      - SaleCondition
+      - Electrical
+
+  area:
+    numeric:
+      - TotalSF
+      - TotalSF_log
+      - TotalBath
+      - TotalPorch
+      - Has2ndFlr
+      - HasGarage
+      - HasBsmt
+      - HasFireplace
+      - HasPool
+
+  basement:
+    numeric:
+      - BsmtFinSF1
+      - BsmtFinSF2
+      - BsmtUnfSF
+      - LowQualFinSF
+    categorical:
+      - BsmtExposure
+      - BsmtFinType1
+      - BsmtFinType2
+
+  garage:
+    numeric:
+      - MasVnrArea
+    ordinal:
+      GarageQual: ["None", "Po", "Fa", "TA", "Gd", "Ex"]
+      GarageCond: ["None", "Po", "Fa", "TA", "Gd", "Ex"]
+    categorical:
+      - GarageType
+      - GarageFinish
+      - PavedDrive
+      - MasVnrType
+
+  exterior:
+    ordinal:
+      Functional: ["Sal", "Sev", "Maj2", "Maj1", "Mod", "Min2", "Min1", "Typ"]
+      PoolQC: ["None", "Fa", "TA", "Gd", "Ex"]
+      FireplaceQu: ["None", "Po", "Fa", "TA", "Gd", "Ex"]
+      BsmtCond: ["None", "Po", "Fa", "TA", "Gd", "Ex"]
+    categorical:
+      - Exterior1st
+      - Exterior2nd
+      - Foundation
+      - Fence
+      - MiscFeature
+      - RoofStyle
+      - RoofMatl
+      - LotShape
+      - LotConfig
+      - LandContour
+      - LandSlope
+      - Alley
+      - Street
+      - Utilities
+      - Condition1
+      - Condition2
+      - Heating
+
+  temporal:
+    numeric:
+      - Age
+      - RemodAge
+      - GarageAge
+      - MoSold
+      - YrSold
+
+  interactions:
+    numeric:
+      - QualGrLiv
+    categorical:
+      - Neighborhood_Qual
+
+  frequency:
+    numeric:
+      - NeighborhoodFreq

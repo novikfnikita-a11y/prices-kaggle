@@ -1,0 +1,12 @@
+name: best
+scale: true
+exclude: []
+use:
+  - base
+  - area
+  - basement
+  - garage
+  - exterior
+  - temporal
+  - interactions
+  - frequency

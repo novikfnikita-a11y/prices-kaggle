@@ -1,0 +1,19 @@
+name: LGBMRegressor
+
+estimator:
+  _target_: lightgbm.LGBMRegressor
+  n_estimators: 800
+  num_leaves: 15
+  max_depth: 4
+  learning_rate: 0.03
+  min_child_samples: 20
+  reg_lambda: 1.0
+  subsample: 0.9
+  subsample_freq: 1
+  colsample_bytree: 0.9
+  random_state: ${seed}
+  verbose: -1
+
+search:
+  clf__num_leaves: [15, 31]
+  clf__learning_rate: [0.03, 0.06]

@@ -1,0 +1,9 @@
+name: Ridge
+
+estimator:
+  _target_: sklearn.linear_model.Ridge
+  alpha: 1.0
+  random_state: ${seed}
+
+search:
+  clf__alpha: [0.1, 1.0, 10.0, 30.0, 100.0]
