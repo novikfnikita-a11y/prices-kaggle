@@ -38,9 +38,25 @@ preprocessing=native передаёт категориальные колонк�
 
 uv run main.py ensemble=voting
 uv run main.py ensemble=stacking
-uv run main.py ensemble=voting feature_set=best
 
-ensemble=voting|stacking собирает VotingRegressor/StackingRegressor поверх базовых моделей из conf/ensemble/<name>.yaml. Базовые модели задаются в ключе estimators как список пар [name, {_target_: ...}] и работают на общих предобработанных признаках. Дефолт ensemble=none = одиночная модель из model=. Имя рана и тег model берутся из ensemble.name (Voting/Stacking).
+ensemble=voting|stacking собирает VotingRegressor/StackingRegressor (conf/ensemble/<name>.yaml) из базовых моделей, заданных словарём estimators (name -> spec). У каждой базовой модели СВОИ признаки и препроцессинг: estimator, feature_set (use/exclude/scale), imputer, encoders, native_categorical, cat_feature_arg — то есть каждая модель это отдельный pipeline (features -> ... -> prep -> clf). Дефолт ensemble=none = одиночная модель из model= на общем препроцессинге. Имя рана и тег model берутся из ensemble.name (Voting/Stacking).
+
+Менять фичи/препроцессинг базовой модели (в conf/ensemble/*.yaml или через CLI по имени модели):
+
+uv run main.py ensemble=voting 'ensemble.estimator.estimators.ridge.feature_set.use=[base,area]'
+uv run main.py ensemble=voting 'ensemble.estimator.estimators.gbm.feature_set.scale=false'
+uv run main.py ensemble=voting 'ensemble.estimator.estimators.rf.imputer=null'
+uv run main.py ensemble=stacking 'ensemble.estimator.final_estimator={_target_:sklearn.linear_model.Ridge,alpha:0.001}'
+
+Пример spec базовой модели в conf/ensemble/voting.yaml (у каждой модели свой набор):
+
+estimators:
+  ridge:
+    estimator: {_target_: sklearn.linear_model.Ridge, alpha: 10.0}
+    feature_set: {use: [base, area, temporal], exclude: [], scale: true}
+    imputer: null
+    encoders: []
+    native_categorical: false
 
 нейросеть активация, оптимизатор, лосс и планировщик задаются как _target_  в конфиге:
 
