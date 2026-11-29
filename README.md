@@ -1,4 +1,4 @@
-Kaggle House Prices. Python 3.12 и uv. sklearn Pipeline, группы конфигов Hydra, MLflow. Задача — регрессия: целевая колонка SalePrice, метрика RMSE в лог-пространстве (обучаем на log1p(SalePrice), предсказания возводим обратно expm1).
+## И второй тоже
 
 Установка: поставить зависимости и положить файлы соревнования в data/raw/train.csv и data/raw/test.csv (целевая колонка SalePrice, id колонка Id):
 
