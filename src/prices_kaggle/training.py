@@ -39,19 +39,6 @@ class TrainingResult:
     model: Any
 
 
-def _build_model(
-    ensemble: bool,
-    pipeline: Pipeline,
-    fold_estimators: list[Pipeline] | None,
-    X: pd.DataFrame,
-    y: pd.Series,
-) -> Any:
-    """ensemble=True -> FoldEnsemble из фолд-моделей, иначе clone(pipeline).fit."""
-    if ensemble:
-        return FoldEnsemble(estimators=fold_estimators)
-    return clone(pipeline).fit(X, y)
-
-
 def train_model(
     pipeline: Pipeline,
     dataset: DatasetBundle,
@@ -103,8 +90,10 @@ def train_model(
 
     print(f"\n building final model (ensemble={ensemble})")
 
-    fold_estimators = list(cv_results["estimator"]) if ensemble else None
-    model = _build_model(ensemble, pipeline, fold_estimators, X, y)
+    if ensemble:
+        model = FoldEnsemble(estimators=list(cv_results["estimator"]))
+    else:
+        model = clone(pipeline).fit(X, y)
 
     test_log_predictions = model.predict(X_test)
     test_predictions_array = np.clip(exp_target(test_log_predictions), 0, None)
