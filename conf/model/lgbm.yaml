@@ -1,5 +1,7 @@
 name: LGBMRegressor
 
+supports_native_categorical: true
+
 estimator:
   _target_: lightgbm.LGBMRegressor
   n_estimators: 800

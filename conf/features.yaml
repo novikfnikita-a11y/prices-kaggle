@@ -106,3 +106,7 @@ groups:
   frequency:
     numeric:
       - NeighborhoodFreq
+    encoders:
+      - _target_: prices_kaggle.transformers.FrequencyEncoder
+        column: Neighborhood
+        output_column: NeighborhoodFreq

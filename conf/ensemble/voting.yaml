@@ -12,7 +12,6 @@ estimator:
         exclude: []
         scale: true
       imputer: ${imputation.imputer}
-      encoders: ${encoding.encoders}
       native_categorical: ${preprocessing.native_categorical}
     rf:
       estimator:
@@ -28,10 +27,6 @@ estimator:
         exclude: []
         scale: false
       imputer: null
-      encoders:
-        - _target_: prices_kaggle.transformers.FrequencyEncoder
-          column: Neighborhood
-          output_column: NeighborhoodFreq
       native_categorical: false
     gbm:
       estimator:
@@ -46,7 +41,6 @@ estimator:
         exclude: []
         scale: false
       imputer: ${imputation.imputer}
-      encoders: []
       native_categorical: false
   weights: null
   n_jobs: 1

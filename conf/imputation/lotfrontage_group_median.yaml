@@ -1,5 +1,0 @@
-imputer:
-  _target_: prices_kaggle.transformers.GroupMedianImputer
-  column: LotFrontage
-  group_by:
-    - Neighborhood

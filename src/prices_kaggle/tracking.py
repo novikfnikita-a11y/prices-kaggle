@@ -124,29 +124,3 @@ def log_model(model: Any, X_train_sample: pd.DataFrame | None = None) -> str:
         serialization_format="cloudpickle",
     )
     return f"runs:/{mlflow.active_run().info.run_id}/model"
-
-
-def register_model(
-    model_uri: str,
-    name: str,
-    tags: dict,
-    description: str,
-    max_rmse: float | None = None,
-) -> None:
-    """Ставит алиас champion; пропускает регистрацию, если RMSE > max_rmse."""
-    current_rmse = float(tags["cv_rmse_mean"])
-
-    if max_rmse is not None and current_rmse > max_rmse:
-        print(
-            f"  rmse {current_rmse:.4f} > max_rmse {max_rmse:.4f},"
-            " skipping"
-        )
-        return
-
-    result = mlflow.register_model(model_uri=model_uri, name=name, tags=tags)
-
-    client = MlflowClient()
-    client.update_registered_model(name=name, description=description)
-
-    client.set_registered_model_alias(name, "champion", result.version)
-    print(f"  alias 'champion' -> version {result.version}")
